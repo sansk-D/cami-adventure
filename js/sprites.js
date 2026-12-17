@@ -941,6 +941,154 @@ window.GameSprites = (function () {
     if (stroke) ctx.stroke();
   }
 
+  function drawLobbyMemeBg(ctx, width, height, time) {
+    // Romantic/meme sunset-pink gradient
+    const grad = ctx.createLinearGradient(0, 0, width, height);
+    grad.addColorStop(0, '#ffd6e8');
+    grad.addColorStop(0.5, '#ffe8c2');
+    grad.addColorStop(1, '#cde8ff');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+
+    // Floating hearts everywhere
+    for (let i = 0; i < 24; i++) {
+      const hx = ((i * 157 + time * (12 + (i % 4) * 5)) % (width + 60)) - 30;
+      const hy = height - ((i * 97 + time * (24 + (i % 3) * 8)) % (height + 60)) + 30;
+      const sc = 0.7 + (i % 3) * 0.45;
+      ctx.save();
+      ctx.translate(hx, hy);
+      ctx.scale(sc, sc);
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 77, 109, 0.35)' : 'rgba(255, 143, 171, 0.4)';
+      ctx.beginPath();
+      ctx.moveTo(0, 7);
+      ctx.bezierCurveTo(-11, -2, -10, -11, -4, -11);
+      ctx.bezierCurveTo(-1, -11, 0, -8, 0, -7);
+      ctx.bezierCurveTo(0, -8, 1, -11, 4, -11);
+      ctx.bezierCurveTo(10, -11, 11, -2, 0, 7);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Left character: Chibi Goku-style meme ("te amo mi cuchurrumin")
+    const gx = Math.max(120, width * 0.16);
+    const gy = height * 0.66;
+    const pulse = 1 + 0.06 * Math.sin(time * 5);
+
+    ctx.save();
+    ctx.translate(gx, gy);
+
+    // Glowing Super Saiyan / pink heart aura
+    const aura = ctx.createRadialGradient(0, -40, 20, 0, -40, 115 * pulse);
+    aura.addColorStop(0, 'rgba(255, 224, 102, 0.75)');
+    aura.addColorStop(0.55, 'rgba(255, 158, 187, 0.35)');
+    aura.addColorStop(1, 'rgba(255, 158, 187, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, -40, 115 * pulse, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Body (Orange Gi + Blue undershirt)
+    ctx.fillStyle = '#ff7b00';
+    roundRect(ctx, -28, -42, 56, 56, 14, true);
+    ctx.fillStyle = '#1d4ed8';
+    ctx.beginPath();
+    ctx.moveTo(-14, -42);
+    ctx.lineTo(14, -42);
+    ctx.lineTo(0, -24);
+    ctx.closePath();
+    ctx.fill();
+    // Blue belt
+    ctx.fillStyle = '#1d4ed8';
+    ctx.fillRect(-28, -8, 56, 9);
+
+    // Head
+    ctx.fillStyle = '#ffd7ba';
+    ctx.beginPath();
+    ctx.arc(0, -68, 28, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Spiky Goku hair
+    ctx.fillStyle = '#1f1f29';
+    ctx.beginPath();
+    ctx.moveTo(-26, -72);
+    ctx.lineTo(-46, -86);
+    ctx.lineTo(-28, -88);
+    ctx.lineTo(-42, -112);
+    ctx.lineTo(-16, -98);
+    ctx.lineTo(-10, -124);
+    ctx.lineTo(4, -98);
+    ctx.lineTo(22, -120);
+    ctx.lineTo(18, -94);
+    ctx.lineTo(44, -104);
+    ctx.lineTo(28, -82);
+    ctx.lineTo(46, -74);
+    ctx.lineTo(26, -68);
+    ctx.closePath();
+    ctx.fill();
+
+    // Cute confident eyes & blush
+    ctx.fillStyle = '#1f1f29';
+    ctx.beginPath();
+    ctx.arc(-10, -68, 3.2, 0, Math.PI * 2);
+    ctx.arc(10, -68, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255, 105, 135, 0.5)';
+    ctx.beginPath();
+    ctx.ellipse(-16, -61, 5, 3, 0, 0, Math.PI * 2);
+    ctx.ellipse(16, -61, 5, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Big smile
+    ctx.strokeStyle = '#1f1f29';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, -60, 7, 0.15, Math.PI - 0.15);
+    ctx.stroke();
+
+    // Holding a big red heart
+    ctx.save();
+    ctx.translate(38, -28);
+    ctx.scale(1.6, 1.6);
+    ctx.fillStyle = '#ff2a5f';
+    ctx.beginPath();
+    ctx.moveTo(0, 7);
+    ctx.bezierCurveTo(-11, -2, -10, -11, -4, -11);
+    ctx.bezierCurveTo(-1, -11, 0, -8, 0, -7);
+    ctx.bezierCurveTo(0, -8, 1, -11, 4, -11);
+    ctx.bezierCurveTo(10, -11, 11, -2, 0, 7);
+    ctx.fill();
+    ctx.restore();
+
+    // Meme speech bubble
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#2b2d42';
+    ctx.lineWidth = 3;
+    roundRect(ctx, -95, -172, 196, 38, 14, true, true);
+    ctx.fillStyle = '#2b2d42';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('te amo mi cuchurrumin', 3, -153);
+    ctx.restore();
+
+    // Right character: Cute Pusheen blushing
+    const px = Math.min(width - 120, width * 0.84);
+    const py = height * 0.68;
+    drawBigCuteCat(ctx, px, py, 'pink', -1);
+
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#ff7597';
+    ctx.lineWidth = 3;
+    roundRect(ctx, -72, -120, 144, 34, 14, true, true);
+    ctx.fillStyle = '#e6497a';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('yo mas <3', 0, -103);
+    ctx.restore();
+  }
+
   return {
     drawBackground,
     drawTile,
@@ -955,6 +1103,7 @@ window.GameSprites = (function () {
     drawStar,
     drawGoal,
     drawCat,
-    drawCelebrationScene
+    drawCelebrationScene,
+    drawLobbyMemeBg
   };
 })();
