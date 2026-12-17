@@ -250,6 +250,34 @@ input[type="text"]:focus {
   height: auto;
 }
 
+.chat-bar {
+  width: 100%;
+  max-width: 960px;
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.chat-bar input {
+  flex: 1;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 2px solid #f2c6d8;
+  font-size: 0.9rem;
+  background: rgba(255, 255, 255, 0.95);
+}
+
+.celebration-card {
+  background: linear-gradient(180deg, #fff5f8 0%, #ffffff 100%);
+  border-color: #ff9ebb;
+}
+
+#celebration-canvas {
+  display: block;
+  margin: 0 auto 10px;
+  border-radius: 14px;
+}
+
 .bottom-bar {
   width: 100%;
   max-width: 960px;

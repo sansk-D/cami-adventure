@@ -61,6 +61,16 @@
 
   const btnPlayAgain = document.getElementById('btn-play-again');
 
+  const chatInput = document.getElementById('chat-input');
+  const btnSendChat = document.getElementById('btn-send-chat');
+
+  const levelWinModal = document.getElementById('level-win-modal');
+  const levelWinTitle = document.getElementById('level-win-title');
+  const levelWinSub = document.getElementById('level-win-sub');
+  const btnNextLevel = document.getElementById('btn-next-level');
+  const celCanvas = document.getElementById('celebration-canvas');
+  const celCtx = celCanvas.getContext('2d');
+
   const canvas = document.getElementById('game-canvas');
   const ctx = canvas.getContext('2d');
 
@@ -139,6 +149,8 @@
     atGoal: false,
     emote: '',
     emoteTimer: 0,
+    chatText: '',
+    chatTimer: 0,
     checkpoint: { x: 40, y: 300 }
   };
 
@@ -156,6 +168,8 @@
     atGoal: false,
     emote: '',
     emoteTimer: 0,
+    chatText: '',
+    chatTimer: 0,
     targetX: 80,
     targetY: 300
   };
@@ -224,8 +238,12 @@
         break;
       case 'next-level':
         closeModals();
+        levelWinModal.classList.add('hidden');
         playSound('unlock');
         loadLevel(msg.levelIndex, msg.world);
+        break;
+      case 'level-celebrate':
+        showCelebrationModal(msg.completedLevelId);
         break;
       case 'level-restarted':
         closeModals();
@@ -265,8 +283,13 @@
         partner.emote = msg.emote;
         partner.emoteTimer = 2.0;
         break;
+      case 'chat-msg':
+        partner.chatText = msg.text;
+        partner.chatTimer = 5.0;
+        break;
       case 'game-won':
         closeModals();
+        levelWinModal.classList.add('hidden');
         gameScreen.classList.add('hidden');
         winScreen.classList.remove('hidden');
         break;
@@ -286,28 +309,82 @@
     }
   }
 
+  let celebrationTimeout = null;
+
+  function showCelebrationModal(completedId) {
+    closeModals();
+    S.drawCelebrationScene(celCtx, celCanvas.width, celCanvas.height, completedId);
+    levelWinTitle.textContent = `Nivel ${completedId} completado`;
+    levelWinSub.textContent = completedId >= LEVELS.length
+      ? 'Terminaron todos los niveles.'
+      : 'Pasando al siguiente nivel...';
+    if (isHost && completedId < LEVELS.length) {
+      btnNextLevel.classList.remove('hidden');
+    } else {
+      btnNextLevel.classList.add('hidden');
+    }
+    levelWinModal.classList.remove('hidden');
+    playSound('unlock');
+  }
+
+  function advanceFromCelebration() {
+    if (!isHost) return;
+    if (celebrationTimeout) {
+      clearTimeout(celebrationTimeout);
+      celebrationTimeout = null;
+    }
+    if (currentLevelIdx >= LEVELS.length - 1) {
+      levelWinModal.classList.add('hidden');
+      sendNet({ type: 'game-won' });
+      closeModals();
+      gameScreen.classList.add('hidden');
+      winScreen.classList.remove('hidden');
+    } else {
+      const nextIdx = currentLevelIdx + 1;
+      const freshWorld = { unlockedDoors: {}, levers: {}, collectedStars: {} };
+      advancingLevel = false;
+      levelWinModal.classList.add('hidden');
+      sendNet({ type: 'next-level', levelIndex: nextIdx, world: freshWorld });
+      closeModals();
+      loadLevel(nextIdx, freshWorld);
+    }
+  }
+
+  btnNextLevel.addEventListener('click', advanceFromCelebration);
+
   function checkBothAtGoal() {
     if (!isHost || !gameRunning || advancingLevel) return;
     if (me.atGoal && partner.atGoal) {
       advancingLevel = true;
-      setTimeout(() => {
-        if (currentLevelIdx >= LEVELS.length - 1) {
-          sendNet({ type: 'game-won' });
-          closeModals();
-          gameScreen.classList.add('hidden');
-          winScreen.classList.remove('hidden');
-        } else {
-          const nextIdx = currentLevelIdx + 1;
-          const freshWorld = { unlockedDoors: {}, levers: {}, collectedStars: {} };
-          advancingLevel = false;
-          sendNet({ type: 'next-level', levelIndex: nextIdx, world: freshWorld });
-          closeModals();
-          playSound('unlock');
-          loadLevel(nextIdx, freshWorld);
-        }
-      }, 650);
+      const completedId = level.id;
+      sendNet({ type: 'level-celebrate', completedLevelId: completedId });
+      showCelebrationModal(completedId);
+      celebrationTimeout = setTimeout(advanceFromCelebration, 3200);
     }
   }
+
+  function sendChatMessage() {
+    const text = (chatInput.value || '').trim().slice(0, 45);
+    if (!text) {
+      chatInput.blur();
+      return;
+    }
+    me.chatText = text;
+    me.chatTimer = 5.0;
+    sendNet({ type: 'chat-msg', text });
+    chatInput.value = '';
+    chatInput.blur();
+  }
+
+  btnSendChat.addEventListener('click', sendChatMessage);
+  chatInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      sendChatMessage();
+    } else if (e.key === 'Escape') {
+      chatInput.blur();
+    }
+  });
 
   // Lobby Events
   btnCreate.addEventListener('click', () => {
@@ -569,6 +646,7 @@
 
   // Input Handling
   window.addEventListener('keydown', (e) => {
+    if (document.activeElement === chatInput) return;
     if (activeModal === 'door') return;
     if (activeModal === 'sign') {
       if (e.key === 'e' || e.key === 'E' || e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
@@ -817,6 +895,8 @@
 
     if (me.emoteTimer > 0) me.emoteTimer -= dt;
     if (partner.emoteTimer > 0) partner.emoteTimer -= dt;
+    if (me.chatTimer > 0) me.chatTimer -= dt;
+    if (partner.chatTimer > 0) partner.chatTimer -= dt;
     for (const k of Object.keys(springTimers)) {
       if (springTimers[k] > 0) springTimers[k] -= dt;
     }

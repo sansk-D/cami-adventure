@@ -79,6 +79,11 @@
       <canvas id="game-canvas" width="960" height="480"></canvas>
     </div>
 
+    <div class="chat-bar">
+      <input id="chat-input" type="text" maxlength="45" placeholder="Escribe un mensaje (sale arriba de tu gatito)..." autocomplete="off" />
+      <button id="btn-send-chat" class="btn small">Enviar</button>
+    </div>
+
     <div class="bottom-bar">
       <span>Flechas/WASD: mover y saltar</span>
       <span>E: leer carteles, palancas y puertas</span>
@@ -94,6 +99,16 @@
         <button id="touch-interact" class="touch-btn action">E</button>
         <button id="touch-jump" class="touch-btn jump">Saltar</button>
       </div>
+    </div>
+  </div>
+
+  <!-- LEVEL COMPLETE CELEBRATION MODAL -->
+  <div id="level-win-modal" class="modal hidden">
+    <div class="modal-card celebration-card">
+      <canvas id="celebration-canvas" width="280" height="170"></canvas>
+      <h3 id="level-win-title">Nivel completado</h3>
+      <p id="level-win-sub" class="hint-text">Pasando al siguiente nivel...</p>
+      <button id="btn-next-level" class="btn primary hidden">Siguiente nivel</button>
     </div>
   </div>
 

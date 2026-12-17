@@ -690,8 +690,42 @@ window.GameSprites = (function () {
       ctx.restore();
     }
 
-    // Emote bubble if active
-    if (p.emote && p.emoteTimer > 0) {
+    // Chat speech bubble above head (priority over emote)
+    if (p.chatText && p.chatTimer > 0) {
+      ctx.save();
+      ctx.font = '600 12px sans-serif';
+      const msg = p.chatText;
+      const bw = Math.max(46, ctx.measureText(msg).width + 18);
+      const bh = 26;
+      const bx = cx - bw / 2;
+      const by = p.y - 54;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#ff8fab';
+      ctx.lineWidth = 2;
+      roundRect(ctx, bx, by, bw, bh, 10, true, true);
+
+      // Little speech tail
+      ctx.beginPath();
+      ctx.moveTo(cx - 5, by + bh - 1);
+      ctx.lineTo(cx, by + bh + 6);
+      ctx.lineTo(cx + 5, by + bh - 1);
+      ctx.closePath();
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = '#ff8fab';
+      ctx.beginPath();
+      ctx.moveTo(cx - 5, by + bh);
+      ctx.lineTo(cx, by + bh + 6);
+      ctx.lineTo(cx + 5, by + bh);
+      ctx.stroke();
+
+      ctx.fillStyle = '#3d3447';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(msg, cx, by + bh / 2 + 1);
+      ctx.restore();
+    } else if (p.emote && p.emoteTimer > 0) {
       ctx.save();
       ctx.fillStyle = '#ffffff';
       ctx.strokeStyle = '#ff8fab';
@@ -704,6 +738,183 @@ window.GameSprites = (function () {
       ctx.fillText(p.emote, cx, p.y - 35);
       ctx.restore();
     }
+  }
+
+  // Cute Pusheen-style celebration illustration for level complete
+  function drawCelebrationScene(ctx, width, height, levelNumber) {
+    ctx.clearRect(0, 0, width, height);
+
+    // Soft pastel backdrop
+    const grad = ctx.createLinearGradient(0, 0, 0, height);
+    grad.addColorStop(0, '#ffe6f0');
+    grad.addColorStop(1, '#fff9e6');
+    ctx.fillStyle = grad;
+    roundRect(ctx, 0, 0, width, height, 14, true);
+
+    // Soft ground hill
+    ctx.fillStyle = '#d8f3dc';
+    ctx.beginPath();
+    ctx.ellipse(width / 2, height + 10, width * 0.65, 58, 0, Math.PI, 0);
+    ctx.fill();
+
+    // Cute rainbow arc in background for even levels, stars for odd
+    if (levelNumber % 2 === 0) {
+      const colors = ['#ffadad', '#ffd6a5', '#fdffb6', '#caffbf', '#9bf6ff'];
+      colors.forEach((col, i) => {
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(width / 2, height - 25, 115 - i * 5, Math.PI * 1.12, Math.PI * 1.88);
+        ctx.stroke();
+      });
+    } else {
+      ctx.fillStyle = '#ffd166';
+      [[42, 34], [236, 38], [66, 62], [216, 68], [140, 22]].forEach(([sx, sy]) => {
+        ctx.beginPath();
+        ctx.arc(sx, sy, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    // Draw big chubby gray Pusheen cat (left)
+    drawBigCuteCat(ctx, 92, 126, 'gray', 1);
+    // Draw big chubby pink Pusheen cat (right)
+    drawBigCuteCat(ctx, 188, 126, 'pink', -1);
+
+    // Floating hearts between them
+    const drawMiniHeart = (hx, hy, sc, col) => {
+      ctx.save();
+      ctx.translate(hx, hy);
+      ctx.scale(sc, sc);
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(0, 7);
+      ctx.bezierCurveTo(-11, -2, -10, -11, -4, -11);
+      ctx.bezierCurveTo(-1, -11, 0, -8, 0, -7);
+      ctx.bezierCurveTo(0, -8, 1, -11, 4, -11);
+      ctx.bezierCurveTo(10, -11, 11, -2, 0, 7);
+      ctx.fill();
+      ctx.restore();
+    };
+    drawMiniHeart(140, 56, 1.35, '#ff4d6d');
+    drawMiniHeart(116, 40, 0.85, '#ff8fab');
+    drawMiniHeart(164, 42, 0.85, '#ff8fab');
+  }
+
+  function drawBigCuteCat(ctx, cx, botY, catType, facing) {
+    const isPink = catType === 'pink';
+    const body = isPink ? '#ffd6e7' : '#d8d5db';
+    const shade = isPink ? '#f7b2cf' : '#b8b3be';
+    const earIn = isPink ? '#ff8fab' : '#f4acb7';
+    const stripe = isPink ? '#f284b6' : '#8d8794';
+
+    ctx.save();
+    ctx.translate(cx, botY);
+    ctx.scale(facing, 1);
+
+    // Tail
+    ctx.strokeStyle = body;
+    ctx.lineWidth = 11;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-24, -16);
+    ctx.quadraticCurveTo(-44, -22, -46, -38);
+    ctx.stroke();
+
+    // Paws
+    ctx.fillStyle = shade;
+    roundRect(ctx, -20, -12, 13, 12, 6, true);
+    roundRect(ctx, 7, -12, 13, 12, 6, true);
+
+    // Chubby body
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    ctx.ellipse(0, -30, 32, 27, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ears
+    ctx.beginPath();
+    ctx.moveTo(-22, -48);
+    ctx.lineTo(-26, -68);
+    ctx.lineTo(-8, -55);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(8, -55);
+    ctx.lineTo(24, -68);
+    ctx.lineTo(24, -48);
+    ctx.closePath();
+    ctx.fill();
+
+    // Ear inner
+    ctx.fillStyle = earIn;
+    ctx.beginPath();
+    ctx.moveTo(-19, -51);
+    ctx.lineTo(-22, -62);
+    ctx.lineTo(-11, -54);
+    ctx.closePath();
+    ctx.fill();
+
+    if (isPink) {
+      ctx.fillStyle = '#ff4d6d';
+      ctx.beginPath();
+      ctx.arc(16, -60, 6, 0, Math.PI * 2);
+      ctx.arc(25, -58, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff0f3';
+      ctx.beginPath();
+      ctx.arc(20.5, -59, 3, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillStyle = stripe;
+      roundRect(ctx, -6, -54, 4, 9, 2, true);
+      roundRect(ctx, 2, -54, 4, 9, 2, true);
+      // Mint scarf
+      ctx.fillStyle = '#72efdd';
+      roundRect(ctx, -24, -22, 48, 9, 4, true);
+    }
+
+    // Happy closed-arc eyes (^ ^)
+    ctx.strokeStyle = '#2b2d42';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(-4, -36, 4.5, Math.PI * 1.1, Math.PI * 1.9);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(13, -36, 4.5, Math.PI * 1.1, Math.PI * 1.9);
+    ctx.stroke();
+
+    // Rosy cheeks
+    ctx.fillStyle = 'rgba(255, 130, 169, 0.55)';
+    ctx.beginPath();
+    ctx.ellipse(-11, -30, 5, 3, 0, 0, Math.PI * 2);
+    ctx.ellipse(19, -30, 5, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // :3 mouth
+    ctx.strokeStyle = '#2b2d42';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(1, -31, 3.5, 0, Math.PI);
+    ctx.arc(8, -31, 3.5, 0, Math.PI);
+    ctx.stroke();
+
+    // Whiskers
+    ctx.strokeStyle = '#6c757d';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-18, -33);
+    ctx.lineTo(-28, -35);
+    ctx.moveTo(-18, -29);
+    ctx.lineTo(-28, -29);
+    ctx.moveTo(23, -33);
+    ctx.lineTo(33, -35);
+    ctx.moveTo(23, -29);
+    ctx.lineTo(33, -29);
+    ctx.stroke();
+
+    ctx.restore();
   }
 
   function drawPromptBadge(ctx, cx, y, text) {
@@ -743,6 +954,7 @@ window.GameSprites = (function () {
     drawMovingPlatform,
     drawStar,
     drawGoal,
-    drawCat
+    drawCat,
+    drawCelebrationScene
   };
 })();
