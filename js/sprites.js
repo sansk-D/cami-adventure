@@ -1,4 +1,12 @@
 window.GameSprites = (function () {
+  // Optional custom character images (drop assets/p1.png or assets/p2.png to override)
+  const customSprites = {
+    gray: new Image(),
+    pink: new Image()
+  };
+  customSprites.gray.src = './assets/p1.png';
+  customSprites.pink.src = './assets/p2.png';
+
   const THEMES = {
     meadow: {
       skyTop: '#a8e6ff',
@@ -522,11 +530,52 @@ window.GameSprites = (function () {
     ctx.restore();
   }
 
-  // Cute Pusheen-inspired Chubby Cat Sprite!
+  // Cute Pusheen-inspired Chubby Cat Sprite! (or custom assets/p1.png & assets/p2.png)
   function drawCat(ctx, p, time) {
     const cx = p.x + p.w / 2;
     const bot = p.y + p.h;
     const isPink = p.cat === 'pink';
+    const customImg = isPink ? customSprites.pink : customSprites.gray;
+
+    if (customImg && customImg.complete && customImg.naturalWidth > 0) {
+      ctx.save();
+      ctx.translate(cx, bot);
+      ctx.scale(p.facing, 1);
+      ctx.drawImage(customImg, -20, -40, 40, 40);
+      ctx.restore();
+
+      // Name tag & chat bubble still render below!
+      if (p.name) {
+        ctx.save();
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        const tw = ctx.measureText(p.name).width + 10;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+        roundRect(ctx, cx - tw / 2, p.y - 20, tw, 15, 6, true);
+        ctx.fillStyle = '#3d3447';
+        ctx.fillText(p.name, cx, p.y - 9);
+        ctx.restore();
+      }
+      if (p.chatText && p.chatTimer > 0) {
+        ctx.save();
+        ctx.font = '600 12px sans-serif';
+        const msg = p.chatText;
+        const bw = Math.max(46, ctx.measureText(msg).width + 18);
+        const bh = 26;
+        const bx = cx - bw / 2;
+        const by = p.y - 54;
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#ff8fab';
+        ctx.lineWidth = 2;
+        roundRect(ctx, bx, by, bw, bh, 10, true, true);
+        ctx.fillStyle = '#3d3447';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(msg, cx, by + bh / 2 + 1);
+        ctx.restore();
+      }
+      return;
+    }
 
     const bodyColor = isPink ? '#ffd6e7' : '#d8d5db';
     const shadeColor = isPink ? '#f7b2cf' : '#b8b3be';

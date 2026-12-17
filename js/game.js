@@ -70,6 +70,7 @@
   const btnNextLevel = document.getElementById('btn-next-level');
   const celCanvas = document.getElementById('celebration-canvas');
   const celCtx = celCanvas.getContext('2d');
+  const celImg = document.getElementById('celebration-img');
 
   const canvas = document.getElementById('game-canvas');
   const ctx = canvas.getContext('2d');
@@ -313,7 +314,34 @@
 
   function showCelebrationModal(completedId) {
     closeModals();
+    // Try custom image: assets/win-1.png (or .gif/.jpg) or assets/celebracion.png
+    celImg.classList.add('hidden');
+    celCanvas.classList.remove('hidden');
     S.drawCelebrationScene(celCtx, celCanvas.width, celCanvas.height, completedId);
+
+    const candidates = [
+      `./assets/win-${completedId}.gif`,
+      `./assets/win-${completedId}.png`,
+      `./assets/win-${completedId}.jpg`,
+      './assets/celebracion.gif',
+      './assets/celebracion.png',
+      './assets/celebracion.jpg'
+    ];
+    let tried = 0;
+    function tryNextImg() {
+      if (tried >= candidates.length) return;
+      const probe = new Image();
+      const src = candidates[tried++];
+      probe.onload = () => {
+        celImg.src = src;
+        celImg.classList.remove('hidden');
+        celCanvas.classList.add('hidden');
+      };
+      probe.onerror = tryNextImg;
+      probe.src = src;
+    }
+    tryNextImg();
+
     levelWinTitle.textContent = `Nivel ${completedId} completado`;
     levelWinSub.textContent = completedId >= LEVELS.length
       ? 'Terminaron todos los niveles.'

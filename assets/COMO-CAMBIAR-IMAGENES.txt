@@ -1,0 +1,22 @@
+COMO PONER TUS PROPIAS IMAGENES DE PUSHEEN, RILAKKUMA O HELLO KITTY
+
+Solo guarda tus imagenes dentro de esta carpeta (assets/) con estos nombres exactos y el juego las usa automaticamente:
+
+1. Personaje 1 (gatito gris por defecto):
+   assets/p1.png  (recomendado: PNG transparente, cuadrado)
+
+2. Personaje 2 (gatita rosa por defecto):
+   assets/p2.png  (recomendado: PNG transparente, cuadrado)
+
+3. Imagenes al ganar cada nivel (acepta .gif, .png o .jpg):
+   - Una distinta por nivel:
+     assets/win-1.gif (o .png / .jpg)
+     assets/win-2.gif (o .png / .jpg)
+     ... hasta win-10
+   - O una sola imagen para todos los niveles:
+     assets/celebracion.gif (o .png / .jpg)
+
+4. Fondo del inicio (donde se pone el codigo):
+   assets/lobby-bg.jpg
+
+Si no pones alguno de estos archivos, el juego usa automaticamente los gatitos dibujados sin dar error.
