@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aventura de Dos</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- LOBBY -->
+  <div id="lobby-screen" class="screen">
+    <div class="card lobby-card">
+      <h1>Aventura de Dos</h1>
+      <p class="subtitle">Juego en linea de plataformas para jugar juntos</p>
+
+      <div id="join-panel">
+        <div class="field">
+          <label for="player-name">Tu nombre</label>
+          <input id="player-name" type="text" maxlength="18" placeholder="Ej. Daniel o Cami" />
+        </div>
+
+        <div class="actions-row">
+          <button id="btn-create" class="btn primary">Crear sala</button>
+        </div>
+
+        <div class="divider">o unirse a una sala</div>
+
+        <div class="join-row">
+          <input id="room-code-input" type="text" maxlength="6" placeholder="Codigo" />
+          <button id="btn-join" class="btn secondary">Entrar</button>
+        </div>
+      </div>
+
+      <div id="room-panel" class="hidden">
+        <div class="code-box">
+          <span>Codigo de sala:</span>
+          <strong id="display-room-code">----</strong>
+          <div style="margin-top:8px;">
+            <button id="btn-copy-link" class="btn small">Copiar enlace de invitacion</button>
+          </div>
+        </div>
+
+        <div id="player-list" class="player-list"></div>
+
+        <p id="waiting-text" class="hint-text">Pasale este codigo a tu pareja para que se una desde su casa.</p>
+
+        <div class="actions-row">
+          <button id="btn-swap-cat" class="btn secondary">Cambiar gatito</button>
+          <button id="btn-start-game" class="btn primary" disabled>Empezar nivel 1</button>
+        </div>
+      </div>
+
+      <p id="lobby-error" class="error-text"></p>
+
+      <div class="controls-help">
+        <span>Moverse: Flechas o WASD</span>
+        <span>Saltar: Espacio o W</span>
+        <span>Leer cartel / Puerta / Palanca: E</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME -->
+  <div id="game-screen" class="screen hidden">
+    <div class="hud">
+      <div class="hud-left">
+        <span id="hud-level" class="hud-pill">Nivel 1/10</span>
+        <span id="hud-stars" class="hud-pill">Corazones: 0/3</span>
+        <span id="hud-partner" class="hud-pill">Con: Cami</span>
+      </div>
+      <div class="hud-right">
+        <button id="btn-emote" class="btn small">Mandar &lt;3 (Q)</button>
+        <button id="btn-restart" class="btn small">Reiniciar nivel</button>
+        <button id="btn-mute" class="btn small">Sonido: On</button>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="game-canvas" width="960" height="480"></canvas>
+    </div>
+
+    <div class="bottom-bar">
+      <span>Flechas/WASD: mover y saltar</span>
+      <span>E: leer carteles, palancas y puertas</span>
+      <span>R: volver al banderin</span>
+    </div>
+
+    <div class="touch-controls">
+      <div class="touch-left-group">
+        <button id="touch-left" class="touch-btn">&larr;</button>
+        <button id="touch-right" class="touch-btn">&rarr;</button>
+      </div>
+      <div class="touch-right-group">
+        <button id="touch-interact" class="touch-btn action">E</button>
+        <button id="touch-jump" class="touch-btn jump">Saltar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WIN SCREEN -->
+  <div id="win-screen" class="screen hidden">
+    <div class="card lobby-card">
+      <h1>Completaron los 10 niveles</h1>
+      <p class="subtitle">Gracias por jugar juntos hasta el final.</p>
+      <button id="btn-play-again" class="btn primary">Jugar de nuevo</button>
+    </div>
+  </div>
+
+  <!-- SIGN MODAL -->
+  <div id="sign-modal" class="modal hidden">
+    <div class="modal-card sign-card">
+      <h3>Cartel</h3>
+      <p id="sign-text"></p>
+      <button id="btn-close-sign" class="btn primary">Cerrar (E)</button>
+    </div>
+  </div>
+
+  <!-- QUESTION DOOR MODAL -->
+  <div id="door-modal" class="modal hidden">
+    <div class="modal-card">
+      <h3>Puerta cerrada</h3>
+      <p id="door-question" class="door-q"></p>
+      <p id="door-hint" class="hint-text"></p>
+      <input id="door-answer-input" type="text" placeholder="Escribe la respuesta..." autocomplete="off" />
+      <p id="door-feedback" class="error-text"></p>
+      <div class="actions-row">
+        <button id="btn-close-door" class="btn secondary">Cancelar</button>
+        <button id="btn-submit-door" class="btn primary">Abrir puerta</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="custom-content.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
