@@ -30,7 +30,7 @@ body {
 }
 
 #lobby-screen {
-  background: #090c1a url('assets/lobby-bg.jpg') center center / contain no-repeat;
+  background: #090c1a url('./assets/lobby-bg.jpg?v=3') center center / contain no-repeat !important;
 }
 
 .lobby-card {
