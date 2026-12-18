@@ -62,12 +62,12 @@ window.CUSTOM_CONTENT = {
       hint: 'pista nose'
     },
     'n3_p1': {
-      question: 'queres a danie?',
-      answers: ['yes', 'si', 'ok'  ],
-      hint: 'pista si '
+      question: 'quien es la niña mas preciosa bella inigualable y pechocha de todas?',
+      answers: ['yo', 'camila', 'yoooo'   ],
+      hint: 'pist: es obvio ok '
     },
     'n4_p1': {
-      question: 'te gusta el juegooo??? m costo',
+      question: 'te gusta el juegooo??? ',
       answers: ['si', 'no'],
       hint: 'okei muak'
     },
@@ -87,8 +87,8 @@ window.CUSTOM_CONTENT = {
       hint: 'uwu'
     },
     'n8_p1': {
-      question: 'cual es el color favorito del naco de daniel?',
-      answers: ['no se', 'verde', 'neon', 'cami', 'verdee'],
+      question: 'cual es la raiz cuadrada de 1089',
+      answers: ['no se', '33', '67', 'cami', 'verdee'],
       hint: 'amarillo'
     },
     'n9_p1': {
