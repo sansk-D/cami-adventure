@@ -10,7 +10,7 @@ window.CUSTOM_CONTENT = {
     'n1_c3': 'muak',
 
     // Nivel 2
-    'n2_c1': 'perdon si el juego es muy facil jdahdaj',
+    'n2_c1': 'perdon si el juego es muy facil ',
     'n2_c2': 'quiero compartir todo contigo',
     'n2_c3': 'eres mi solecito',
 
@@ -20,7 +20,7 @@ window.CUSTOM_CONTENT = {
 
     // Nivel 4
     'n4_c1': 'gracias por dejarme estar a tu lado',
-    'n4_c2': 'tus chistes rancios alegran mis dias mi vida',
+    'n4_c2': 'tus chistes de verdad alegran mis dias mi vida',
     'n4_c3': 'muero si no estas',
 
     // Nivel 5
